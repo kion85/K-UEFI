@@ -1,0 +1,59 @@
+#!/bin/busybox sh
+
+/bin/busybox mount -t devtmpfs devtmpfs /dev
+/bin/busybox mount -t proc proc /proc
+/bin/busybox mount -t sysfs sysfs /sys
+/bin/busybox mkdir -p /run /newroot
+/bin/busybox mount -t tmpfs tmpfs /run
+
+# UEFI hands Linux a GOP framebuffer rather than a legacy VGA text console.
+# Bind simpledrm/bochs before writing the logo so tty0 is visible in GTK/VGA.
+/sbin/modprobe simpledrm
+/sbin/modprobe bochs
+
+printf '\033[2J\033[H\033[1;36m'
+printf '        _                         ____   _____\n'
+printf '       / \\   _   _ _ __ ___  _ __ / _ \\ / ____|\n'
+printf '      / _ \\ | | | |  __/ _ \\|  __| | | | (___\n'
+printf '     / ___ \\| |_| | | | (_) | |  | |_| |\\___ \\\n'
+printf '    /_/   \\_\\__,_|_|  \\___/|_|   \\___/|_____/\n'
+printf '\033[0m\033[1;35m              A U R O R A O S  1 . 1 . 0\033[0m\n\n'
+
+printf '\033[1;36m[ BOOT ]\033[0m Linux EFI handoff accepted\n'
+KVER=$(/bin/busybox uname -r)
+/sbin/modprobe virtio_blk
+/sbin/modprobe virtio_net
+/sbin/modprobe virtio_input
+/sbin/modprobe evdev
+/sbin/modprobe psmouse
+/sbin/modprobe af_packet
+/sbin/modprobe ext4
+printf '\033[1;36m[ BOOT ]\033[0m VirtIO, input and ext4 drivers initialized\n'
+
+COUNT=0
+ROOTDEV=
+while [ $COUNT -lt 50 ]; do
+  if [ -b /dev/vda ]; then ROOTDEV=/dev/vda; break; fi
+  if [ -b /dev/sda ]; then ROOTDEV=/dev/sda; break; fi
+  /bin/busybox usleep 100000
+  COUNT=$((COUNT + 1))
+done
+
+if [ -z "$ROOTDEV" ]; then
+  printf '\033[1;31m[ FAIL ]\033[0m AuroraOS root disk was not found.\n'
+  exec /bin/busybox sh
+fi
+
+printf '\033[1;36m[ BOOT ]\033[0m Mounting %s as the persistent /AR system disk\n' "$ROOTDEV"
+if ! /bin/busybox mount -o rw -t ext4 "$ROOTDEV" /newroot; then
+  printf '\033[1;31m[ FAIL ]\033[0m Could not mount the AuroraOS root filesystem.\n'
+  exec /bin/busybox sh
+fi
+
+if [ ! -x /newroot/usr/bin/python3 ] || [ ! -f /newroot/AR/usr/lib/aurora/arsh.py ]; then
+  printf '\033[1;31m[ FAIL ]\033[0m The disk is not a valid AuroraOS system image.\n'
+  exec /bin/busybox sh
+fi
+
+printf '\033[1;36m[ BOOT ]\033[0m Starting Aurora init and Aurora Shell\n'
+exec /bin/busybox switch_root /newroot /sbin/init

@@ -1,0 +1,18 @@
+{
+  "theme": "aurora",
+  "motd": true,
+  "fetch_on_start": true,
+  "network": true,
+  "history_size": 1000,
+  "editor": "/usr/bin/nano",
+  "pager": "/usr/bin/less",
+  "png_width": 100,
+  "c_flags": "-O2 -Wall -Wextra",
+  "cpp_flags": "-O2 -Wall -Wextra -std=c++20",
+  "rust_opt": "2",
+  "prompt": "full",
+  "welcome": "Welcome to AuroraOS. Type help for commands.",
+  "git_name": "Aurora Developer",
+  "git_email": "root@aurora.local",
+  "locale": "C.UTF-8"
+}

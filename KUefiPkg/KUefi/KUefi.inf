@@ -1,0 +1,64 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = KUefi
+  FILE_GUID                      = 54A7743C-20D8-4D98-966E-F788BC8D0B70
+  MODULE_TYPE                    = UEFI_APPLICATION
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = KUefiEntry
+
+[Sources]
+  Main.c
+  Core.c
+  Hardware.c
+  Boot.c
+  Storage.c
+  Console.c
+  Tui.c
+  Gui.c
+  font8x8_basic.h
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  SecurityPkg/SecurityPkg.dec
+  UefiCpuPkg/UefiCpuPkg.dec
+  KUefiPkg/KUefiPkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib
+  BaseLib
+  BaseMemoryLib
+  MemoryAllocationLib
+  PrintLib
+  DebugLib
+  UefiBootServicesTableLib
+  UefiRuntimeServicesTableLib
+  DevicePathLib
+  TimerLib
+  PcdLib
+
+[Protocols]
+  gEfiGraphicsOutputProtocolGuid
+  gEfiSimplePointerProtocolGuid
+  gEfiAbsolutePointerProtocolGuid
+  gEfiSimpleFileSystemProtocolGuid
+  gEfiBlockIoProtocolGuid
+  gEfiDiskIoProtocolGuid
+  gEfiPciIoProtocolGuid
+  gEfiDevicePathProtocolGuid
+  gEfiDevicePathToTextProtocolGuid
+  gEfiLoadedImageProtocolGuid
+  gEfiSimpleNetworkProtocolGuid
+  gEfiUsbIoProtocolGuid
+  gEfiTcg2ProtocolGuid
+
+[Guids]
+  gEfiGlobalVariableGuid
+  gEfiFileInfoGuid
+  gEfiFileSystemInfoGuid
+  gEfiAcpi20TableGuid
+  gEfiAcpi10TableGuid
+  gEfiSmbiosTableGuid
+  gEfiSmbios3TableGuid
+  gKUefiVendorGuid

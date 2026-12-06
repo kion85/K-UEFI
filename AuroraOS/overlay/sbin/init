@@ -1,0 +1,83 @@
+#!/bin/busybox sh
+
+export HOME=/AR/home/root
+export PATH=/AR/bin:/AR/apps:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export TERM=linux
+export LC_ALL=C.UTF-8
+export LANG=C.UTF-8
+export PYTHONUTF8=1
+export GIT_CONFIG_GLOBAL=/AR/home/root/.gitconfig
+
+/bin/busybox mountpoint /proc >/dev/null 2>&1 || /bin/busybox mount -t proc proc /proc
+/bin/busybox mountpoint /sys >/dev/null 2>&1 || /bin/busybox mount -t sysfs sysfs /sys
+/bin/busybox mountpoint /dev >/dev/null 2>&1 || /bin/busybox mount -t devtmpfs devtmpfs /dev
+/bin/busybox mkdir -p /dev/pts /dev/shm
+/bin/busybox mountpoint /dev/pts >/dev/null 2>&1 || /bin/busybox mount -t devpts devpts /dev/pts
+/bin/busybox mountpoint /dev/shm >/dev/null 2>&1 || /bin/busybox mount -t tmpfs -o mode=1777 tmpfs /dev/shm
+/bin/busybox mount -o remount,rw /
+/bin/busybox hostname AuroraOS
+/bin/busybox mdev -s
+/bin/busybox mkdir -p /run
+/bin/busybox mountpoint /run >/dev/null 2>&1 || /bin/busybox mount -t tmpfs -o mode=755 tmpfs /run
+/bin/busybox mkdir -p /AR/cache/bin /AR/tmp /AR/log /AR/home/root /AR/share/wallpapers /run/dbus /run/user
+/bin/busybox chmod 1777 /AR/tmp
+if [ -x /usr/bin/dbus-uuidgen ]; then
+  MACHINE_ID=$(/bin/busybox cat /etc/machine-id 2>/dev/null)
+  case "$MACHINE_ID" in
+    *[!0-9a-fA-F]*|'') /bin/busybox rm -f /etc/machine-id ;;
+    *) [ "${#MACHINE_ID}" -eq 32 ] || /bin/busybox rm -f /etc/machine-id ;;
+  esac
+  /usr/bin/dbus-uuidgen --ensure=/etc/machine-id >/dev/null 2>&1
+fi
+# Xorg discovers keyboards and pointers through udev. Run only the device
+# manager, not systemd, and settle the preloaded VirtIO/PS2 input devices.
+if [ -x /usr/lib/systemd/systemd-udevd ]; then
+  /usr/lib/systemd/systemd-udevd --daemon
+  /usr/bin/udevadm trigger --action=add
+  /usr/bin/udevadm settle --timeout=10
+fi
+# No systemd is installed: provide the system bus expected by Xorg and XFCE.
+if [ -x /usr/bin/dbus-daemon ]; then
+  /usr/bin/dbus-daemon --system --fork
+fi
+# Image construction skips host-side ALPM hooks; refresh trust in the real root.
+if [ -x /usr/bin/update-ca-trust ]; then
+  /usr/bin/update-ca-trust extract >/AR/log/ca-trust.log 2>&1
+fi
+
+if [ -f /AR/etc/aurora.json ]; then
+  AUTONET=$(/usr/bin/python3 -c 'import json; print("1" if json.load(open("/AR/etc/aurora.json")).get("network", True) else "0")' 2>/dev/null)
+else
+  AUTONET=1
+fi
+
+if [ "$AUTONET" = "1" ]; then
+  /bin/busybox ip link set lo up
+  for NIC in /sys/class/net/*; do
+    [ -e "$NIC" ] || continue
+    IF=${NIC##*/}
+    [ "$IF" = "lo" ] && continue
+    /bin/busybox ip link set "$IF" up
+    /bin/busybox udhcpc -i "$IF" -q -n -T 2 -t 3 -s /usr/share/udhcpc/default.script >/AR/log/network.log 2>&1
+  done
+fi
+
+/usr/bin/git config --global --get user.name >/dev/null 2>&1 || /usr/bin/git config --global user.name "Aurora Developer"
+/usr/bin/git config --global --get user.email >/dev/null 2>&1 || /usr/bin/git config --global user.email "root@aurora.local"
+
+# The GTK/VGA console is the default interactive console.  A serial console
+# remains available to automated tests with aurora.console=serial.
+if /bin/busybox grep -q 'aurora.console=serial' /proc/cmdline; then
+  exec </dev/console >/dev/console 2>&1
+else
+  exec </dev/tty0 >/dev/tty0 2>&1
+fi
+/bin/busybox clear
+cd /AR
+/bin/busybox setsid -c /usr/bin/arsh
+RC=$?
+printf '\nAurora Shell exited with status %s. Powering off.\n' "$RC"
+/bin/busybox sleep 1
+/bin/busybox sync
+/bin/busybox mount -o remount,ro /
+exec /bin/busybox poweroff -f

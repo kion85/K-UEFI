@@ -1,0 +1,15 @@
+/.edk2/
+/runtime/
+/dist/
+/esp/EFI/
+/aurora/
+/firmware/
+/AuroraOS/build/
+/SHA256SUMS.txt
+/_bt.cmd
+*.img
+*.gz
+*.log
+*.orig
+*.keep
+*.bak*

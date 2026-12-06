@@ -1,0 +1,14 @@
+NAME="AuroraOS"
+ID=aurora
+ID_LIKE=arch
+PRETTY_NAME="AuroraOS 1.1.0 Neon Dawn (Arch Linux)"
+VERSION="1.1.0"
+VERSION_ID="1.1.0"
+ANSI_COLOR="1;36"
+HOME_URL="https://archlinux.org/"
+DOCUMENTATION_URL="https://wiki.archlinux.org/"
+SUPPORT_URL="https://bbs.archlinux.org/"
+BUG_REPORT_URL="https://gitlab.archlinux.org/archlinux/packaging/packages/-/issues"
+LOGO=aurora
+KERNEL_BASE="Linux"
+ARCH_BASE="rolling"

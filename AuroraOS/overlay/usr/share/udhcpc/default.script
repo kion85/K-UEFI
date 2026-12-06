@@ -1,0 +1,29 @@
+#!/bin/busybox sh
+# BusyBox udhcpc hook used by Aurora init and 'net up'.
+RESOLV_CONF=/etc/resolv.conf
+case "$1" in
+  deconfig)
+    /bin/busybox ifconfig "$interface" 0.0.0.0
+    ;;
+  bound|renew)
+    if [ -n "$subnet" ]; then
+      /bin/busybox ifconfig "$interface" "$ip" netmask "$subnet"
+    else
+      /bin/busybox ifconfig "$interface" "$ip"
+    fi
+    while /bin/busybox route del default gw 0.0.0.0 dev "$interface" 2>/dev/null; do :; done
+    for gateway in $router; do
+      /bin/busybox route add default gw "$gateway" dev "$interface"
+    done
+    : > "$RESOLV_CONF"
+    [ -n "$domain" ] && printf 'search %s\n' "$domain" >> "$RESOLV_CONF"
+    for server in $dns; do
+      printf 'nameserver %s\n' "$server" >> "$RESOLV_CONF"
+    done
+    ;;
+  nak|leasefail)
+    printf 'udhcpc: lease failed on %s\n' "$interface" >&2
+    exit 1
+    ;;
+esac
+exit 0

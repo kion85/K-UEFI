@@ -1,0 +1,44 @@
+## @file
+# VirtIO input driver for K-UEFI.
+#
+# Source: EDK II OvmfPkg/VirtioInputDxe
+# Copyright (C) 2024, Red Hat
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 1.29
+  BASE_NAME                      = VirtioInputDxe
+  FILE_GUID                      = 5D6B4D35-0C20-4B61-A7B0-EDFF6D6E5D64
+  MODULE_TYPE                    = UEFI_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = VirtioInputEntryPoint
+
+[Sources]
+  VirtioInput.c
+  VirtioInput.h
+  VirtioKeyCodes.h
+  VirtioKeyboard.c
+  VirtioMouse.c
+  VirtioTablet.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  OvmfPkg/OvmfPkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  DebugLib
+  MemoryAllocationLib
+  UefiBootServicesTableLib
+  UefiRuntimeServicesTableLib
+  UefiDriverEntryPoint
+  UefiLib
+  VirtioLib
+
+[Protocols]
+  gEfiSimpleTextInProtocolGuid
+  gEfiSimpleTextInputExProtocolGuid
+  gVirtioDeviceProtocolGuid
+  gEfiSimplePointerProtocolGuid
+  gEfiAbsolutePointerProtocolGuid
