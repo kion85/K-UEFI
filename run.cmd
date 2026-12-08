@@ -11,6 +11,7 @@ rem Optional environment: KUEFI_FULLSCREEN=0 (default: fullscreen; Ctrl+Alt+F to
 rem Optional environment: KUEFI_WIDTH=1920 and KUEFI_HEIGHT=1080 (native guest mode)
 rem Optional environment: KUEFI_DIRECT_AURORA=1 (skip K-UEFI and boot AuroraOS)
 rem Optional environment: KUEFI_AURORA_DISK=D:\path\AuroraOS.img
+rem Optional environment: KUEFI_DISK_GB=8 (AuroraOS disk size in GB, skips the question; 0 = keep)
 rem Optional environment: QEMU_EXTRA=-device virtio-rng-pci
 
 set "ROOT=%CD%"
@@ -74,6 +75,8 @@ if not errorlevel 1 (
   echo Set KUEFI_AURORA_DISK to a regular raw image file only.
   exit /b 42
 )
+rem Ask how many GB the AuroraOS virtual disk should have. It is only ever grown. KUEFI_DISK_GB=N skips the question, 0 keeps the size silently.
+if exist "%ROOT%\tools\disk.ps1" powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT%\tools\disk.ps1" -Path "%AURORA_DISK%" -Gb "%KUEFI_DISK_GB%" -Direct "%KUEFI_DIRECT_AURORA%"
 if not exist "%AURORA_DISK%" (
   echo ERROR: AuroraOS virtual disk not found: %AURORA_DISK%
   echo Use the complete bundle or set KUEFI_AURORA_DISK to its raw image.

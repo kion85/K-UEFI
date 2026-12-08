@@ -361,3 +361,16 @@ The bundled 8×8 bitmap font is the Public Domain font by Daniel Hepper / Marcel
 ## License
 
 MIT, see LICENSE. Third-party parts: see THIRD_PARTY_NOTICES.md.
+
+## Disk size
+
+`run.cmd` and `run.sh` ask how many GB the AuroraOS virtual disk should have. The disk is only ever grown, never shrunk. Set `KUEFI_DISK_GB=8` to skip the question, `KUEFI_DISK_GB=0` to keep the current size silently. After growing, the filesystem inside the image must grow too: `run.sh` does it for you when `e2fsprogs` is installed; on Windows run `resize2fs /dev/vda` once inside AuroraOS.
+
+## Linux
+
+Requirements: qemu-system-x86 and OVMF (ovmf / edk2-ovmf). KVM is optional (KUEFI_ACCEL=kvm).
+
+    ./run.sh           # K-UEFI
+    ./run-aurora.sh    # boot AuroraOS directly (needs aurora/AuroraOS.img)
+
+run.sh needs an image file at aurora/AuroraOS.img. For K-UEFI alone an empty one is enough, the script offers to create it. The real AuroraOS image is built on x86-64 Linux with AuroraOS/build-aurora.py. Options are environment variables with the same names as in run.cmd (KUEFI_ACCEL, KUEFI_RAM_MB, KUEFI_POINTER, ...). The ready-made EFI files come from a release archive; building from source on Linux is not supported yet.
